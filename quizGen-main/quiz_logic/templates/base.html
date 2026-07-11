@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}AI-Powered Quiz Gen{% endblock %}</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css"
+  />
+
+  <!-- Swiper CSS -->
+  <link
+    rel="stylesheet"
+    href="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.css"
+  />
+
+  <style>
+    :root {
+      --sans-font: "Inter", system-ui, sans-serif;
+
+      /* Brand palette */
+      --primary-600: #2563eb;
+      --primary-500: #3b82f6;
+      --primary-400: #60a5fa;
+      --accent-500: #10b981;
+      --accent-400: #06b6d4;
+
+      /* Gradients */
+      --gradient-primary: linear-gradient(135deg, #60a5fa 0%, #7c3aed 60%);
+      --gradient-hero-light: linear-gradient(
+        135deg,
+        #f9fafb 0%,
+        #f3f4f6 50%,
+        #e5e7eb 100%
+      );
+      --gradient-footer-light: linear-gradient(
+        135deg,
+        #f3f4f6 0%,
+        #e5e7eb 50%,
+        #f9fafb 100%
+      );
+    }
+
+    html {
+      font-family: var(--sans-font);
+      scroll-behavior: smooth;
+    }
+
+    body {
+      background: var(--gradient-hero-light);
+      color: #1f2937;
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Navbar glass effect */
+    .glass-navbar {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+    }
+
+    /* Nav links */
+    .nav-link {
+      position: relative;
+      color: #374151;
+      transition: color 0.22s ease, transform 0.22s ease;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .nav-link:hover {
+      color: var(--primary-600);
+      transform: translateY(-2px);
+    }
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      width: 0;
+      height: 2px;
+      background: linear-gradient(90deg, #3b82f6, #7c3aed);
+      transition: width 220ms ease, transform 220ms ease;
+      transform: translateX(-50%);
+    }
+    .nav-link:hover::after {
+      width: 100%;
+    }
+
+    /* Brand */
+    .brand-gradient {
+      background: linear-gradient(90deg, #2563eb 0%, #7c3aed 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      font-weight: 800;
+    }
+
+    /* Footer */
+    .footer-gradient {
+      background: var(--gradient-footer-light);
+      color: #374151;
+    }
+    .footer-link {
+      color: #4b5563;
+    }
+    .footer-link:hover {
+      color: var(--primary-600);
+      text-decoration: underline;
+    }
+
+    header.glass-navbar {
+      z-index: 60;
+    }
+
+    /* Mobile menu */
+    .glass-mobile {
+      background: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(12px);
+      border-left: 1px solid rgba(0, 0, 0, 0.05);
+      color: #111827;
+    }
+
+    /* Focus */
+    .focus-ring:focus-visible {
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.35);
+      border-radius: 8px;
+    }
+
+    /* Cards */
+    .metric-card,
+    .feature-card {
+      background: white;
+      border: 1px solid rgba(0, 0, 0, 0.06);
+      border-radius: 1rem;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    /* Buttons */
+    .cta-button {
+      background: linear-gradient(90deg, #10b981, #06b6d4);
+      color: white;
+      font-weight: 600;
+      padding: 0.75rem 1.5rem;
+      border-radius: 0.75rem;
+      box-shadow: 0 10px 20px rgba(16, 185, 129, 0.2);
+      transition: transform 0.18s ease, box-shadow 0.18s ease;
+    }
+    .cta-button:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 18px 35px rgba(6, 182, 212, 0.25);
+    }
+
+    /* ===== PROFESSIONAL CHATBOT INTEGRATION (moved here) ===== */
+
+    /* Chat toggle button */
+    .chat-toggle-btn {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      width: 64px;
+      height: 64px;
+      background: linear-gradient(135deg, #4C1D95 0%, #7C3AED 50%, #8B5CF6 100%);
+      color: #ffffff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      cursor: pointer;
+      box-shadow: 0 25px 50px -12px rgba(76, 29, 149, 0.4);
+      z-index: 1000;
+      transition: all 0.3s ease;
+      animation: chatButtonPop 0.6s ease-out 1.5s both;
+      border: 2px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .chat-toggle-btn:hover {
+      transform: scale(1.05);
+      box-shadow: 0 25px 50px -12px rgba(76, 29, 149, 0.6);
+    }
+
+    .lightning-robo { position: relative; display: inline-flex; align-items: center; justify-content: center; line-height: 1; }
+    .lightning-robo .fa-robot { font-size: 1.35rem; transform-origin: center; animation: robo-bounce 2s infinite ease-in-out; -webkit-font-smoothing: antialiased; }
+    .lightning-robo .bolt { position: absolute; right: -6px; top: -8px; font-size: 0.7rem; filter: drop-shadow(0 4px 10px rgba(219,39,119,0.25)); animation: bolt-flash 1.2s infinite ease-in-out; color: #facc15; }
+
+    @keyframes robo-bounce { 0%{ transform: translateY(0);}50%{ transform: translateY(-6%);}100%{ transform: translateY(0);} }
+    @keyframes bolt-flash { 0%{ transform: scale(1) rotate(0deg); opacity:0.9;}50%{ transform: scale(1.25) rotate(-12deg); opacity:1;}100%{ transform: scale(1) rotate(8deg); opacity:0.9;} }
+
+    .chat-popup { display: none; position: fixed; bottom: 100px; right: 2rem; width: 400px; max-width: calc(100vw - 2rem); height: 550px; background: rgba(255,255,255,0.95); backdrop-filter: blur(40px); border: 1px solid rgba(255,255,255,0.2); border-radius: 1.5rem; box-shadow: 0 25px 50px -12px rgba(76, 29, 149, 0.4); z-index: 1001; overflow: hidden; transform: scale(0.9) translateY(20px); opacity: 0; transition: all 0.3s ease; }
+    .chat-popup.show { transform: scale(1) translateY(0); opacity: 1; }
+
+    .chat-container { display: flex; flex-direction: column; height: 100%; background: #ffffff; border-radius: 1.5rem; }
+    .chat-header { background: linear-gradient(135deg, #4C1D95 0%, #7C3AED 50%, #8B5CF6 100%); color: #ffffff; padding: 1.5rem; text-align: center; border-radius: 1.5rem 1.5rem 0 0; position: relative; }
+    .chat-header h2 { margin:0; font-size: 1.25rem; font-weight:700; font-family: 'Inter', sans-serif; }
+
+    .messages-container { flex: 1; overflow-y: auto; padding: 1.5rem; background: #f8fafc; }
+    .input-container { padding:1.5rem; background:#ffffff; border-top:1px solid #f3e8ff; border-radius:0 0 1.5rem 1.5rem; }
+
+    .input-group { display:flex; gap:0.75rem; align-items:center; }
+    .form-control { flex:1; border:2px solid #E9D5FF; border-radius:0.75rem; padding:0.75rem 1rem; font-size:1rem; transition:all 0.3s ease; outline:none; background:#ffffff; color:#0F172A; }
+    .form-control:focus { border-color:#7C3AED; box-shadow:0 0 0 3px rgba(124,58,237,0.1); }
+
+    .send-button { width:45px; height:45px; background: linear-gradient(135deg, #4C1D95 0%, #7C3AED 50%, #8B5CF6 100%); border:none; border-radius:50%; color:#ffffff; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 6px rgba(0,0,0,0.1); }
+    .send-button:hover { transform:scale(1.05); box-shadow: 0 25px 50px -12px rgba(76, 29, 149, 0.25); }
+
+    .message { display:flex; gap:0.75rem; margin-bottom:1rem; animation: messageSlideIn 0.3s ease-out; }
+    .message.user { flex-direction: row-reverse; }
+
+    .message-avatar { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1rem; flex-shrink:0; color:#ffffff; box-shadow:0 4px 6px rgba(0,0,0,0.1); }
+    .message.bot .message-avatar { background: linear-gradient(135deg,#4C1D95 0%,#7C3AED 50%); }
+    .message.user .message-avatar { background: linear-gradient(135deg,#FBBF24 0%, #F59E0B 100%); }
+
+    .message-bubble { max-width:75%; padding:0.875rem 1.125rem; border-radius:1rem; word-wrap:break-word; line-height:1.5; animation: bubblePop 0.2s ease-out; font-family: 'Inter', sans-serif; }
+    .message.bot .message-bubble { background: #FAF5FF; color: #0F172A; border:1px solid #F3E8FF; }
+    .message.user .message-bubble { background: linear-gradient(135deg,#7C3AED 0%, #8B5CF6 100%); color:#ffffff; box-shadow:0 4px 6px rgba(0,0,0,0.06); }
+
+    .typing-indicator { display:none; align-items:center; gap:0.75rem; padding:1rem; }
+    .typing-dots { display:flex; gap:0.25rem; align-items:center; background:#FAF5FF; padding:0.875rem 1.125rem; border-radius:1rem; border:1px solid #F3E8FF; }
+    .typing-dots span { width:8px; height:8px; background:#4C1D95; border-radius:50%; animation: typingBounce 1.4s infinite; }
+    .typing-dots span:nth-child(1) { animation-delay:0s; }
+    .typing-dots span:nth-child(2) { animation-delay:0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay:0.4s; }
+
+    @keyframes messageSlideIn { 0%{ opacity:0; transform: translateX(-15px);} 100%{ opacity:1; transform: translateX(0);} }
+    @keyframes bubblePop { 0%{ opacity:0; transform: scale(0.9);} 100%{ opacity:1; transform: scale(1);} }
+    @keyframes typingBounce { 0%,60%,100%{ transform: translateY(0);} 30%{ transform: translateY(-8px);} }
+    @keyframes chatButtonPop { 0% { opacity: 0; transform: scale(0.8); } 100% { opacity: 1; transform: scale(1); } }
+
+    /* Respect reduced motion preference for chat */
+    @media (prefers-reduced-motion: reduce) {
+      .lightning-robo .fa-robot,
+      .lightning-robo .bolt,
+      .chat-toggle-btn {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    /* Responsive tweaks for chat */
+    @media (max-width: 768px) {
+      .chat-toggle-btn { width:56px; height:56px; font-size:1.25rem; bottom:1.5rem; right:1.5rem; }
+      .chat-popup { width: calc(100vw - 2rem); right:1rem; height:500px; }
+    }
+
+  </style>
+</head>
+
+<body class="bg-gray-50 text-gray-900 flex flex-col min-h-screen">
+  <!-- Navbar -->
+  <header class="glass-navbar fixed top-0 inset-x-0 z-50">
+    <div class="max-w-7xl mx-auto px-6 py-4 flex items-center justify-between">
+      <a href="{% url 'home' %}" class="text-2xl brand-gradient">Quiz Gen</a>
+
+      <!-- Desktop Menu -->
+      <nav class="hidden md:flex space-x-8 items-center">
+        <a href="{% url 'home' %}" class="nav-link">Home</a>
+        <a href="{% url 'quiz_statistics' %}" class="nav-link">Dashboard</a>
+        <a href="{% url 'quiz_history' %}" class="nav-link">Results</a>
+        <a href="{% url 'quiz_generate' %}" class="nav-link">Quiz</a>
+        <a href="{% url 'profile' %}" class="nav-link">Profile</a>
+        <a href="{% url 'logout' %}" class="nav-link text-red-500">Logout</a>
+      </nav>
+
+      <!-- Mobile Toggle -->
+      <div class="md:hidden flex items-center gap-2">
+        <button
+          id="mobile-toggle"
+          class="p-2 rounded-lg focus-ring"
+          aria-label="Open menu"
+        >
+          <i class="fas fa-bars text-xl text-gray-800"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Menu -->
+  <div id="mobile-menu" class="fixed inset-0 z-40 hidden">
+    <div
+      class="absolute inset-0 bg-black/40"
+      onclick="toggleMobile(false)"
+    ></div>
+    <aside class="absolute right-0 top-0 h-full w-72 glass-mobile p-4">
+      <div class="mt-16 flex flex-col gap-2">
+        <a href="{% url 'home' %}" class="px-4 py-3 rounded-lg mobile-menu-item"
+          >Home</a
+        >
+        <a href="{% url 'profile' %}" class="px-4 py-3 rounded-lg mobile-menu-item"
+          >Profile</a
+        >
+        <a href="{% url 'quiz_statistics' %}" class="px-4 py-3 rounded-lg mobile-menu-item"
+          >Statistics</a
+        >
+        <a
+          href="{% url 'quiz_history' %}"
+          class="px-4 py-3 rounded-lg mobile-menu-item"
+          >Results</a
+        >
+        <a
+          href="{% url 'quiz_generate' %}"
+          class="px-4 py-3 rounded-lg mobile-menu-item"
+          >Quiz</a
+        >
+        <a
+          href="{% url 'logout' %}"
+          class="px-4 py-3 rounded-lg mobile-menu-item text-red-500"
+          >Logout</a
+        >
+      </div>
+    </aside>
+  </div>
+
+  <!-- Content -->
+  <main class="flex-grow pt-24">{% block content %}{% endblock %}</main>
+
+  <!-- Footer -->
+  <footer class="footer-gradient mt-12 py-8">
+    <div
+      class="max-w-6xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0"
+    >
+      <p>&copy; 2025 AI-Powered Quiz Gen. All rights reserved.</p>
+      <div class="flex space-x-6">
+        <a href="https://www.linkedin.com/in/shubham-kumar-a57016263" 
+        class="footer-link" 
+        target="_blank" 
+        rel="noopener noreferrer">
+        Contact
+        </a>
+      </div>
+
+    </div>
+  </footer>
+
+  <!-- ===== CHATBOT MARKUP (site-wide) ===== -->
+  <div id="chatToggle" class="chat-toggle-btn" aria-label="Open chat">
+    <span class="lightning-robo" aria-hidden="true">
+      <i class="fas fa-robot" aria-hidden="true"></i>
+      <i class="fas fa-bolt bolt" aria-hidden="true"></i>
+    </span>
+  </div>
+
+  <div id="chatPopup" class="chat-popup" role="dialog" aria-modal="false" aria-hidden="true">
+    <div class="chat-container">
+      <div class="chat-header">
+        <h2><span class="lightning-robo" aria-hidden="true"><i class="fas fa-robot"></i><i class="fas fa-bolt bolt"></i></span> AI Quiz Assistant</h2>
+      </div>
+      <div class="messages-container" id="messages">
+        <div class="message bot">
+          <div class="message-avatar"><i class="fas fa-robot"></i></div>
+          <div class="message-bubble">Hello! I'm your AI Quiz Assistant. Ask me anything about creating professional quizzes! 🎯</div>
+        </div>
+      </div>
+      <div class="typing-indicator" id="typingIndicator" style="display:none;">
+        <div class="message-avatar"><i class="fas fa-robot"></i></div>
+        <div class="typing-dots">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
+      <div class="input-container">
+        <div class="input-group">
+          <input type="text" id="userInput" class="form-control" placeholder="Ask me about creating quizzes..." aria-label="Chat input">
+          <button class="send-button" id="sendBtn" aria-label="Send message">
+            <i class="fas fa-paper-plane"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SwiperJS -->
+  <script src="https://cdn.jsdelivr.net/npm/swiper@9/swiper-bundle.min.js"></script>
+  <script>
+    const mobileToggle = document.getElementById("mobile-toggle");
+    const mobileMenu = document.getElementById("mobile-menu");
+
+    function toggleMobile(open) {
+      if (open === undefined)
+        open = mobileMenu.classList.contains("hidden");
+      mobileMenu.classList.toggle("hidden", !open);
+    }
+
+    mobileToggle?.addEventListener("click", () => toggleMobile(true));
+  </script>
+
+  <!-- ===== CHATBOT SCRIPT (moved to base) ===== -->
+  <script>
+    (function(){
+      const chatToggle = document.getElementById('chatToggle');
+      const chatPopup = document.getElementById('chatPopup');
+      const sendBtn = document.getElementById('sendBtn');
+      const messagesContainer = document.getElementById('messages');
+      const typingIndicator = document.getElementById('typingIndicator');
+      const userInput = document.getElementById('userInput');
+
+      // Toggle behavior
+      chatToggle.addEventListener('click', () => {
+        const isVisible = chatPopup.classList.contains('show');
+        if (isVisible) {
+          chatPopup.classList.remove('show');
+          chatPopup.setAttribute('aria-hidden', 'true');
+          setTimeout(() => { chatPopup.style.display = 'none'; }, 300);
+        } else {
+          chatPopup.style.display = 'block';
+          chatPopup.setAttribute('aria-hidden', 'false');
+          setTimeout(() => { chatPopup.classList.add('show'); userInput.focus(); }, 10);
+        }
+      });
+
+      // Send message function (preserves original core logic)
+      async function sendMessage() {
+        const message = userInput.value.trim();
+        if (!message) return;
+
+        // Add user message
+        const userMessage = document.createElement('div');
+        userMessage.className = 'message user';
+        userMessage.innerHTML = `
+          <div class="message-bubble">${escapeHtml(message)}</div>
+          <div class="message-avatar"><i class="fas fa-user"></i></div>
+        `;
+        messagesContainer.appendChild(userMessage);
+        userInput.value = '';
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+        // Show typing indicator
+        setTimeout(() => {
+          typingIndicator.style.display = 'flex';
+          messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }, 200);
+
+        try {
+          const res = await fetch(`/quiz/chatbot_api/?q=${encodeURIComponent(message)}`);
+          const data = await res.json();
+
+          typingIndicator.style.display = 'none';
+
+          const botMessage = document.createElement('div');
+          botMessage.className = 'message bot';
+          botMessage.innerHTML = `
+            <div class="message-avatar"><i class="fas fa-robot"></i></div>
+            <div class="message-bubble">${escapeHtml(data.answer || "I apologize, but I couldn't process your request. Could you please try rephrasing your question?")}</div>
+          `;
+          messagesContainer.appendChild(botMessage);
+          messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        } catch (err) {
+          typingIndicator.style.display = 'none';
+          const errorMessage = document.createElement('div');
+          errorMessage.className = 'message bot';
+          errorMessage.innerHTML = `
+            <div class="message-avatar"><i class="fas fa-robot"></i></div>
+            <div class="message-bubble">I'm experiencing connection issues. Please try again in a moment.</div>
+          `;
+          messagesContainer.appendChild(errorMessage);
+          messagesContainer.scrollTop = messagesContainer.scrollHeight;
+        }
+      }
+
+      // Helper: simple HTML escape
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      // Click send
+      sendBtn.addEventListener('click', sendMessage);
+
+      // Enter key support
+      userInput.addEventListener('keypress', function(e){ if (e.key === 'Enter') sendMessage(); });
+
+      // Close chat when clicking outside
+      document.addEventListener('click', (e) => {
+        if (!chatPopup.contains(e.target) && !chatToggle.contains(e.target) && chatPopup.classList.contains('show')) {
+          chatPopup.classList.remove('show');
+          chatPopup.setAttribute('aria-hidden', 'true');
+          setTimeout(() => { chatPopup.style.display = 'none'; }, 300);
+        }
+      });
+
+    })();
+  </script>
+</body>
+</html>

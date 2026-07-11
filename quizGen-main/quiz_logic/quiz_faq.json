@@ -1,0 +1,70 @@
+[
+  {
+    "question": "How do I create an account?",
+    "answer": "Go to the signup page and fill in the registration form. Once submitted successfully, your account will be created and you can log in."
+  },
+  {
+    "question": "How do I log in?",
+    "answer": "Go to the login page and enter your registered email and password. If valid, you will be logged in and redirected to your home page."
+  },
+  {
+    "question": "What if my login fails?",
+    "answer": "If login fails, check that your email and password are correct. The system will display 'Invalid email or password' if something is wrong."
+  },
+  {
+    "question": "What is shown on the home page?",
+    "answer": "The home page displays your account details such as username and user ID once you are logged in."
+  },
+  {
+    "question": "How do I update my profile name?",
+    "answer": "Go to the profile page, enter a new name in the update section, and save it. If the name is valid, it will be updated successfully."
+  },
+  {
+    "question": "How do I change my password?",
+    "answer": "On the profile page, choose 'Change Password'. Enter your old password, then your new password and confirm it. If correct, your password will be updated."
+  },
+  {
+    "question": "What if I enter the wrong old password when changing password?",
+    "answer": "If the old password does not match your current password, the system will show 'Old password is incorrect'."
+  },
+  {
+    "question": "What if the new password and confirm password do not match?",
+    "answer": "If the two passwords do not match, the system will display 'New password and confirm password do not match'."
+  },
+  {
+    "question": "How do I log out?",
+    "answer": "Click the logout button. You will be securely logged out and redirected to the landing page with a success message."
+  },
+  {
+    "question": "How do I generate a quiz?",
+    "answer": "Go to the quiz generation page, enter a title, description, category, and optional subcategory, then submit. A 10-question quiz will be generated automatically."
+  },
+  {
+    "question": "What if quiz generation fails?",
+    "answer": "If quiz generation fails, you may see 'Chatbot returned empty response' or 'Failed to parse Gemini JSON'. Try again with proper inputs."
+  },
+  {
+    "question": "How do I take a quiz?",
+    "answer": "After a quiz is generated, you can start it. You will see one question at a time, with options to go to the next, previous, or submit when done."
+  },
+  {
+    "question": "What happens when I submit a quiz?",
+    "answer": "When you submit, your answers are saved in quiz history along with your score, correct answers, and completion time. You are redirected to the quiz result page."
+  },
+  {
+    "question": "How is my quiz score calculated?",
+    "answer": "Your score is calculated as (correct answers ÷ total questions) × 100."
+  },
+  {
+    "question": "Can I see which answers I got right or wrong?",
+    "answer": "Yes. On the quiz result page, each question is shown with your selected answer and the correct answer."
+  },
+  {
+    "question": "Where can I see my previous quizzes?",
+    "answer": "Go to the quiz history page. It shows all quizzes you attempted with scores and completion dates."
+  },
+  {
+    "question": "How do I see my performance statistics?",
+    "answer": "Go to the quiz statistics page. It shows total quizzes, questions, correct answers, average score, best score, worst score, and performance by category."
+  }
+]

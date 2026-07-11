@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - AI-Powered Quiz Hub</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        /* Custom styles to target Django's auto-generated paragraph tags from form.as_p */
+        form p {
+            margin-bottom: 1.25rem; /* Equivalent to mb-5 */
+        }
+        form p:last-of-type {
+            margin-bottom: 0;
+        }
+        form label {
+            display: block;
+            font-weight: 500; /* medium */
+            color: #475569; /* text-slate-600 */
+            margin-bottom: 0.5rem; /* mb-2 */
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen bg-gradient-to-br from-indigo-100 via-purple-100 to-indigo-200 p-4">
+
+    <div class="w-full max-w-md bg-white/70 backdrop-blur-xl rounded-2xl shadow-2xl p-8 md:p-10 border border-white/50">
+        
+        <div class="text-center mb-8">
+            <h2 class="text-3xl md:text-4xl font-extrabold text-slate-800 tracking-tight">
+                Welcome Back!
+            </h2>
+            <p class="mt-2 text-slate-600">Login to access your quizzes.</p>
+        </div>
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            {{ form.as_p }}
+
+            <button type="submit"
+                class="w-full py-3 mt-6 rounded-lg font-semibold text-white bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-700 hover:to-purple-700 transition-all duration-300 shadow-lg hover:shadow-xl transform hover:scale-105 focus:outline-none focus:ring-4 focus:ring-indigo-300">
+                Login
+            </button>
+        </form>
+
+        {% if form.non_field_errors %}
+            <div class="mt-5 text-center text-red-600 font-semibold text-sm">
+                {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+            </div>
+        {% endif %}
+
+        <p class="text-center mt-8 text-sm text-slate-600">
+            Don't have an account?
+            <a href="{% url 'signup' %}" class="font-semibold text-indigo-600 hover:text-indigo-800 hover:underline underline-offset-2 transition-colors duration-300">
+                Sign Up here
+            </a>
+        </p>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Select all input fields within the form, excluding hidden and button types
+            const inputs = document.querySelectorAll('form input:not([type="hidden"]):not([type="submit"])');
+            
+            const baseClasses = [
+                'block', 'w-full', 'px-4', 'py-2.5', // Sizing & Padding
+                'text-slate-700', 'bg-white/80', // Text & Background
+                'border', 'border-slate-300', 'rounded-lg', // Border & Radius
+                'focus:outline-none', 'focus:ring-2', 'focus:ring-indigo-500', 'focus:border-indigo-500', // Focus State
+                'transition-all', 'duration-300' // Smooth Transitions
+            ];
+
+            inputs.forEach(input => {
+                input.classList.add(...baseClasses);
+            });
+        });
+    </script>
+</body>
+</html>

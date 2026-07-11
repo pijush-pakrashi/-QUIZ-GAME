@@ -1,0 +1,10 @@
+myenv/
+venv/
+__pycache__/
+*.pyc
+.env
+db.sqlite3
+
+quiz_logic/faq_index/
+
+*.log

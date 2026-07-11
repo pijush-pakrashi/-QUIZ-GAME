@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block content %}
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+
+<style>
+/* === CHATBOT POPUP STYLES === */
+.chat-toggle-btn {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 50%;
+    width: 60px;
+    height: 60px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+    z-index: 1000;
+    transition: all 0.3s ease;
+}
+.chat-toggle-btn:hover {
+    transform: scale(1.05);
+}
+
+.chat-popup {
+    display: none;
+    position: fixed;
+    bottom: 90px;
+    right: 20px;
+    width: 380px;
+    max-width: 95%;
+    height: 520px;
+    background: rgba(255, 255, 255, 0.98);
+    border-radius: 20px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+    z-index: 1001;
+    overflow: hidden;
+}
+
+/* Reuse your existing chatbot styles */
+.chat-container { 
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+.chat-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 16px;
+    text-align: center;
+}
+.messages-container {
+    flex: 1;
+    overflow-y: auto;
+    padding: 16px;
+    background: #f9fafb;
+}
+.input-container {
+    padding: 12px;
+    background: white;
+    border-top: 1px solid #e5e7eb;
+}
+.form-control {
+    border-radius: 50px;
+    padding: 10px 16px;
+    border: 1px solid #ddd;
+}
+.send-button {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    color: white;
+}
+</style>
+
+<!-- Floating Chat Button -->
+<div id="chatToggle" class="chat-toggle-btn">
+  <i class="fas fa-comments"></i>
+</div>
+
+<!-- Chat Popup -->
+<div id="chatPopup" class="chat-popup">
+  <div class="chat-container">
+    <div class="chat-header">
+      <h2><i class="fas fa-robot me-2"></i> Quiz Assistant</h2>
+    </div>
+
+    <div class="messages-container" id="messages">
+      <div class="message bot">
+        <div class="message-avatar"><i class="fas fa-robot"></i></div>
+        <div class="message-bubble">
+          Hello! I'm your Quiz Assistant. Ask me anything about your quiz topics! 🎯
+        </div>
+      </div>
+    </div>
+
+    <div class="typing-indicator" id="typingIndicator" style="display:none;">
+      <div class="message-avatar"><i class="fas fa-robot"></i></div>
+      <div class="typing-dots">
+        <span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <div class="input-container">
+      <div class="input-group">
+        <input type="text" id="userInput" class="form-control" placeholder="Type your question...">
+        <button class="send-button" onclick="sendMessage()">
+          <i class="fas fa-paper-plane"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let messageCount = 0;
+
+// Toggle open/close
+document.getElementById('chatToggle').addEventListener('click', () => {
+  const popup = document.getElementById('chatPopup');
+  popup.style.display = popup.style.display === 'block' ? 'none' : 'block';
+});
+
+// Send message function (same as your chatbot code)
+async function sendMessage() {
+  const input = document.getElementById('userInput');
+  const messageText = input.value.trim();
+  if (!messageText) return;
+
+  const messagesDiv = document.getElementById('messages');
+  const typingIndicator = document.getElementById('typingIndicator');
+  messageCount++;
+
+  const userMsg = document.createElement('div');
+  userMsg.className = 'message user';
+  userMsg.innerHTML = `<div class="message-bubble">${messageText}</div>
+                       <div class="message-avatar"><i class="fas fa-user"></i></div>`;
+  messagesDiv.appendChild(userMsg);
+  input.value = '';
+  messagesDiv.scrollTop = messagesDiv.scrollHeight;
+
+  typingIndicator.style.display = 'flex';
+
+  try {
+    const response = await fetch(`/quiz/chatbot_api/?q=${encodeURIComponent(messageText)}`);
+    const data = await response.json();
+    typingIndicator.style.display = 'none';
+
+    const botMsg = document.createElement('div');
+    botMsg.className = 'message bot';
+    botMsg.innerHTML = `<div class="message-avatar"><i class="fas fa-robot"></i></div>
+                        <div class="message-bubble">${data.answer || 'Sorry, try rephrasing 🤔'}</div>`;
+    messagesDiv.appendChild(botMsg);
+    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+  } catch (e) {
+    typingIndicator.style.display = 'none';
+    const errorMsg = document.createElement('div');
+    errorMsg.className = 'message bot';
+    errorMsg.innerHTML = `<div class="message-avatar"><i class="fas fa-robot"></i></div>
+                          <div class="message-bubble">Connection error. Please try again 🔄</div>`;
+    messagesDiv.appendChild(errorMsg);
+  }
+}
+
+document.getElementById('userInput').addEventListener('keypress', e => {
+  if (e.key === 'Enter') sendMessage();
+});
+</script>
+{% endblock %}

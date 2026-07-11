@@ -1,0 +1,364 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 relative overflow-hidden">
+  <!-- Animated Background Elements -->
+  <div class="absolute inset-0 overflow-hidden">
+    <div class="absolute -top-40 -right-40 w-96 h-96 bg-gradient-to-br from-indigo-200 to-purple-200 rounded-full opacity-20 animate-pulse"></div>
+    <div class="absolute -bottom-40 -left-40 w-96 h-96 bg-gradient-to-tr from-pink-200 to-purple-200 rounded-full opacity-20 animate-pulse animation-delay-2000"></div>
+    <div class="absolute top-1/2 left-1/4 w-64 h-64 bg-gradient-to-r from-blue-200 to-indigo-200 rounded-full opacity-10 animate-pulse animation-delay-4000"></div>
+  </div>
+
+  <div class="relative z-10 py-8 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-4xl mx-auto">
+      <!-- Header -->
+      <div class="text-center mb-12">
+        <div class="relative inline-block mb-6">
+          <div class="absolute inset-0 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full blur-xl opacity-30 animate-pulse"></div>
+          <div class="relative w-24 h-24 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full flex items-center justify-center shadow-2xl">
+            <i class="fas fa-brain text-4xl text-white"></i>
+          </div>
+        </div>
+        <p class="text-gray-600 text-xl max-w-2xl mx-auto leading-relaxed">
+          Create engaging, AI-powered quizzes tailored to your needs with advanced customization options
+        </p>
+      </div>
+
+      <!-- Form Card -->
+      <div class="bg-white/80 backdrop-blur-xl rounded-3xl shadow-2xl border border-white/20 overflow-hidden">
+        <div class="relative bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 px-8 py-8">
+          <div class="absolute inset-0 bg-black/10"></div>
+          <div class="relative flex items-center justify-center">
+            <div class="flex items-center space-x-4">
+              <div class="w-12 h-12 bg-white/20 rounded-xl flex items-center justify-center backdrop-blur-sm">
+                <i class="fas fa-cog text-white text-xl"></i>
+              </div>
+              <div>
+                <h2 class="text-2xl font-bold text-white">Generate Your Quiz</h2>
+                <p class="text-white/80 text-sm">Customize your quiz parameters</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="px-8 py-10">
+          <form method="POST" id="quizForm" class="quiz-form">
+            {% csrf_token %}
+            <div class="space-y-6">
+              <!-- Title -->
+              <div>
+                <label for="id_title" class="block text-sm font-bold text-gray-700 mb-2">Title {% if form.title.field.required %}<span class="text-red-500">*</span>{% endif %}</label>
+                <!-- Manual input mapped to the form field name so Django receives it -->
+                <input
+                  type="text"
+                  name="{{ form.title.html_name }}"
+                  id="id_title"
+                  value="{{ form.title.value|default_if_none:'' }}"
+                  placeholder="Enter quiz title"
+                  class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl bg-white text-gray-800 font-semibold shadow-lg"
+                />
+                {% if form.title.errors %}
+                  <div class="text-sm text-red-600 mt-2">{{ form.title.errors }}</div>
+                {% endif %}
+              </div>
+
+              <!-- Description -->
+              <div>
+                <label for="id_description" class="block text-sm font-bold text-gray-700 mb-2">Description {% if form.description.field.required %}<span class="text-red-500">*</span>{% endif %}</label>
+                <textarea
+                  name="{{ form.description.html_name }}"
+                  id="id_description"
+                  rows="4"
+                  placeholder="Brief description about the quiz"
+                  class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl bg-white text-gray-800 font-semibold shadow-lg min-h-[120px] resize-y"
+                >{{ form.description.value|default_if_none:'' }}</textarea>
+                {% if form.description.errors %}
+                  <div class="text-sm text-red-600 mt-2">{{ form.description.errors }}</div>
+                {% endif %}
+              </div>
+
+              <!-- Category (custom dropdown) -->
+              <div>
+                <label class="block text-sm font-bold text-gray-700 mb-2">Category <span class="text-red-500">*</span></label>
+                <div class="relative">
+                  <select id="categorySelect" name="category" required
+                          class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl bg-white text-gray-800 font-semibold shadow-lg appearance-none">
+                    <option value="">🎯 Choose your quiz category...</option>
+                    <option value="Technology" {% if form.category.value == 'Technology' %}selected{% endif %}>💻 Technology</option>
+                    <option value="Science" {% if form.category.value == 'Science' %}selected{% endif %}>🔬 Science</option>
+                    <option value="General" {% if form.category.value == 'General' %}selected{% endif %}>🌍 General Knowledge</option>
+                    <option value="__other" {% if form.category.value and form.category.value != 'Technology' and form.category.value != 'Science' and form.category.value != 'General' %}selected{% endif %}>➕ Others (Specify)</option>
+                  </select>
+                  <div class="absolute right-4 top-1/2 transform -translate-y-1/2 pointer-events-none">
+                    <i class="fas fa-chevron-down text-gray-500"></i>
+                  </div>
+                </div>
+
+                <!-- Manual category input (hidden by default) -->
+                <div id="customCategoryContainer" class="mt-3 {% if form.category.value and form.category.value != 'Technology' and form.category.value != 'Science' and form.category.value != 'General' %}block{% else %}hidden{% endif %}">
+                  <label for="customCategory" class="block text-sm font-medium text-gray-700 mb-2">Specify category</label>
+                  <input id="customCategory" name="category_manual" type="text" placeholder="Type custom category"
+                         value="{% if form.category.value and form.category.value != 'Technology' and form.category.value != 'Science' and form.category.value != 'General' %}{{ form.category.value }}{% endif %}"
+                         class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl bg-white text-gray-800 font-semibold shadow-lg">
+                </div>
+
+                {% if form.category.errors %}
+                  <div class="text-sm text-red-600 mt-2">{{ form.category.errors }}</div>
+                {% endif %}
+              </div>
+
+              <!-- Subcategory (render as simple text input to keep styling) -->
+              <div>
+                <label for="id_subcategory" class="block text-sm font-bold text-gray-700 mb-2">Subcategory</label>
+                <input
+                  type="text"
+                  name="{{ form.subcategory.html_name }}"
+                  id="id_subcategory"
+                  value="{{ form.subcategory.value|default_if_none:'' }}"
+                  placeholder="Optional subcategory"
+                  class="w-full px-6 py-4 border-2 border-gray-200 rounded-2xl bg-white text-gray-800 font-semibold shadow-lg"
+                />
+                {% if form.subcategory.errors %}
+                  <div class="text-sm text-red-600 mt-2">{{ form.subcategory.errors }}</div>
+                {% endif %}
+              </div>
+
+            </div>
+
+            <!-- Submit -->
+            <div class="mt-8">
+              <button type="submit" id="generateBtn"
+                      class="w-full relative bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-bold py-4 px-6 rounded-2xl shadow-2xl hover:shadow-3xl transform hover:-translate-y-1 transition-all duration-300 focus:ring-4 focus:ring-purple-200">
+                <span class="inline-flex items-center">
+                  <i class="fas fa-magic mr-3"></i>
+                  Generate Amazing Quiz
+                </span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Server error -->
+          {% if error %}
+            <div class="mt-6 bg-red-50 border-l-4 border-red-500 rounded-r-2xl p-4 flex items-start space-x-4">
+              <div class="text-red-600"><i class="fas fa-exclamation-triangle"></i></div>
+              <div>
+                <p class="text-red-800 font-semibold">Something went wrong</p>
+                <p class="text-red-700">{{ error }}</p>
+              </div>
+            </div>
+          {% endif %}
+
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Loading Overlay (uses your animations) -->
+<div id="loadingOverlay" class="fixed inset-0 bg-black bg-opacity-50 backdrop-blur-sm z-50 hidden items-center justify-center">
+  <div class="bg-white rounded-3xl shadow-2xl p-8 max-w-md w-full mx-4 relative overflow-hidden">
+    <div class="absolute inset-0 bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 opacity-70"></div>
+    <div class="relative z-10">
+      <div class="flex justify-center mb-6">
+        <div class="relative">
+          <div class="w-20 h-20 border-4 border-gray-200 rounded-full animate-spin"></div>
+          <div class="absolute top-0 left-0 w-20 h-20 border-4 border-transparent border-t-indigo-600 rounded-full animate-spin"></div>
+          <div class="absolute inset-0 flex items-center justify-center">
+            <div class="w-12 h-12 bg-gradient-to-r from-indigo-600 to-purple-600 rounded-full flex items-center justify-center animate-pulse">
+              <i class="fas fa-brain text-white text-lg"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-4 mb-6">
+        <div class="flex items-center" id="step1">
+          <div class="w-8 h-8 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 flex items-center justify-center mr-3">
+            <i class="fas fa-check text-white text-sm"></i>
+          </div>
+          <span class="text-gray-700 font-medium">Processing your requirements...</span>
+        </div>
+        <div class="flex items-center opacity-50" id="step2">
+          <div class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center mr-3">
+            <i class="fas fa-robot text-gray-600 text-sm"></i>
+          </div>
+          <span class="text-gray-700 font-medium">AI generating questions...</span>
+        </div>
+        <div class="flex items-center opacity-50" id="step3">
+          <div class="w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center mr-3">
+            <i class="fas fa-magic text-gray-600 text-sm"></i>
+          </div>
+          <span class="text-gray-700 font-medium">Finalizing your quiz...</span>
+        </div>
+      </div>
+
+      <div class="mb-6">
+        <div class="flex justify-between items-center mb-2">
+          <span class="text-sm font-medium text-gray-700">Progress</span>
+          <span class="text-sm font-medium text-indigo-600" id="progressText">0%</span>
+        </div>
+        <div class="w-full bg-gray-200 rounded-full h-2 overflow-hidden">
+          <div id="progressBar" class="bg-gradient-to-r from-indigo-600 to-purple-600 h-2 rounded-full transition-all duration-1000 ease-out" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="text-center">
+        <p id="loadingTitle" class="text-lg font-semibold text-gray-800 mb-2">Generating Your Quiz...</p>
+        <p id="loadingMessage" class="text-sm text-gray-600">This might take a few moments while our AI crafts the perfect questions for you.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Styles (kept compact) -->
+<style>
+  .animation-delay-2000 { animation-delay: 2s; }
+  .animation-delay-4000 { animation-delay: 4s; }
+</style>
+
+<!-- Scripts: toggle other, inject hidden category on submit, and run loading animations -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const form = document.getElementById('quizForm');
+  const categorySelect = document.getElementById('categorySelect');
+  const customContainer = document.getElementById('customCategoryContainer');
+  const customInput = document.getElementById('customCategory');
+  const loadingOverlay = document.getElementById('loadingOverlay');
+  const progressBar = document.getElementById('progressBar');
+  const progressText = document.getElementById('progressText');
+  const loadingTitle = document.getElementById('loadingTitle');
+  const loadingMessage = document.getElementById('loadingMessage');
+  const generateBtn = document.getElementById('generateBtn');
+
+  function toggleCustom() {
+    if (!categorySelect) return;
+    const v = categorySelect.value;
+    if (v === '__other') {
+      customContainer.classList.remove('hidden');
+    } else {
+      customContainer.classList.add('hidden');
+    }
+  }
+
+  if (categorySelect) {
+    categorySelect.addEventListener('change', toggleCustom);
+    // init
+    toggleCustom();
+  }
+
+  // Loading messages
+  const loadingMessages = [
+    { title: "Analyzing Your Requirements...", message: "Our AI is understanding your quiz specifications and preferences." },
+    { title: "Generating Questions...", message: "Creating engaging questions tailored to your topic and difficulty level." },
+    { title: "Crafting Answer Options...", message: "Developing multiple choice options with the right level of challenge." },
+    { title: "Finalizing Your Quiz...", message: "Adding finishing touches and ensuring quality standards." },
+    { title: "Almost Ready!", message: "Your personalized quiz is being prepared for you." }
+  ];
+
+  let msgIndex = 0;
+  let progressInterval, messageInterval;
+
+  function updateProgressStep(step) {
+    for (let i=1;i<=3;i++){
+      const stepEl = document.getElementById('step'+i);
+      if (!stepEl) continue;
+      const icon = stepEl.querySelector('div');
+      const iconI = stepEl.querySelector('i');
+      if (i <= step) {
+        stepEl.classList.remove('opacity-50');
+        icon.className = 'w-8 h-8 rounded-full bg-gradient-to-r from-indigo-600 to-purple-600 flex items-center justify-center mr-3';
+        iconI.className = 'fas fa-check text-white text-sm';
+      } else if (i === step + 1){
+        stepEl.classList.remove('opacity-50');
+        icon.className = 'w-8 h-8 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500 flex items-center justify-center mr-3 animate-pulse';
+      } else {
+        stepEl.classList.add('opacity-50');
+        icon.className = 'w-8 h-8 rounded-full bg-gray-300 flex items-center justify-center mr-3';
+      }
+    }
+  }
+
+  function startLoadingAnimation(){
+    if (!loadingOverlay) return;
+    loadingOverlay.classList.remove('hidden');
+    loadingOverlay.style.display = 'flex';
+    let progress = 0;
+    let currentStep = 1;
+    progressBar.style.width = '0%';
+
+    progressInterval = setInterval(()=>{
+      if (progress < 95) {
+        progress += Math.random()*3 + 0.5;
+        if (progress > 95) progress = 95;
+        progressBar.style.width = progress + '%';
+        progressText.textContent = Math.round(progress) + '%';
+        if (progress > 30 && currentStep === 1) { currentStep = 2; updateProgressStep(1); }
+        if (progress > 70 && currentStep === 2) { currentStep = 3; updateProgressStep(2); }
+      }
+    },200);
+
+    messageInterval = setInterval(()=>{
+      msgIndex = (msgIndex+1) % loadingMessages.length;
+      const m = loadingMessages[msgIndex];
+      loadingTitle.style.opacity = '0'; loadingMessage.style.opacity = '0';
+      setTimeout(()=>{
+        loadingTitle.textContent = m.title; loadingMessage.textContent = m.message;
+        loadingTitle.style.opacity = '1'; loadingMessage.style.opacity = '1';
+      },200);
+    },3000);
+  }
+
+  function stopLoadingAnimation(){
+    if (!loadingOverlay) return;
+    clearInterval(progressInterval); clearInterval(messageInterval);
+    progressBar.style.width = '100%'; progressText.textContent = '100%';
+    updateProgressStep(3);
+    loadingTitle.textContent = 'Quiz Generated Successfully!'; loadingMessage.textContent = 'Redirecting...';
+    setTimeout(()=>{ loadingOverlay.classList.add('hidden'); loadingOverlay.style.display='none'; }, 1200);
+  }
+
+  form.addEventListener('submit', function(e){
+    // If user selected Other, ensure we send custom value as category
+    if (categorySelect && categorySelect.value === '__other'){
+      const txt = customInput ? customInput.value.trim() : '';
+      if (txt === ''){
+        // prevent submit and show simple browser validation
+        e.preventDefault();
+        customInput.focus();
+        customInput.classList.add('ring-2','ring-red-300');
+        return;
+      }
+      // inject hidden input with name 'category' and custom value and disable select
+      let existing = form.querySelector('input[type=\"hidden\"][data-override=\"category\"]');
+      if (existing) existing.remove();
+      const hidden = document.createElement('input'); hidden.type='hidden'; hidden.name='category'; hidden.value = txt; hidden.setAttribute('data-override','category');
+      form.appendChild(hidden);
+      categorySelect.disabled = true;
+    } else {
+      // remove any injected override
+      const existing = form.querySelector('input[type=\"hidden\"][data-override=\"category\"]'); if (existing) existing.remove();
+      if (categorySelect) categorySelect.disabled = false;
+    }
+
+    // start loading UI
+    startLoadingAnimation();
+    if (generateBtn){ generateBtn.disabled = true; generateBtn.innerHTML = '<span class=\"inline-flex items-center\"><i class=\"fas fa-spinner fa-spin mr-3\"></i>Generating...</span>'; }
+
+    // fallback: if after 30s still visible, stop animation and re-enable button
+    setTimeout(()=>{
+      if (loadingOverlay && !loadingOverlay.classList.contains('hidden')){
+        stopLoadingAnimation();
+        if (generateBtn){ generateBtn.disabled = false; generateBtn.innerHTML = '<span class=\"inline-flex items-center\"><i class=\"fas fa-magic mr-3\"></i>Generate Amazing Quiz</span>'; }
+      }
+    },30000);
+  });
+
+  // If server returned errors, ensure loading hidden and button enabled
+  {% if form.errors or error %}
+    if (loadingOverlay){ loadingOverlay.classList.add('hidden'); loadingOverlay.style.display='none'; }
+    if (generateBtn){ generateBtn.disabled = false; }
+  {% endif %}
+
+});
+</script>
+
+{% endblock %}

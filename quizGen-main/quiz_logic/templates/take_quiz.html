@@ -1,0 +1,340 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-blue-50 via-indigo-50 to-purple-50 py-6 px-4">
+  <div class="max-w-4xl mx-auto">
+
+    <!-- Quiz Header Card -->
+    <div class="bg-white rounded-2xl shadow-xl border border-gray-100 overflow-hidden mb-6">
+      <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-purple-700 px-6 py-8 text-center relative">
+        <!-- Decorative elements -->
+        <div class="absolute top-0 left-0 w-full h-full bg-white opacity-5"></div>
+        <div class="absolute -top-4 -right-4 w-24 h-24 bg-white opacity-10 rounded-full"></div>
+        <div class="absolute -bottom-4 -left-4 w-32 h-32 bg-white opacity-10 rounded-full"></div>
+        
+        <div class="relative z-10">
+          <div class="inline-flex items-center justify-center w-16 h-16 bg-white/20 rounded-full backdrop-blur-sm mb-4">
+            <i class="fas fa-quiz text-2xl text-white"></i>
+          </div>
+          <h2 class="text-3xl md:text-4xl font-bold text-white mb-2">{{ quiz.title }}</h2>
+          <p class="text-blue-100 text-lg opacity-90 max-w-2xl mx-auto">{{ quiz.description }}</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Progress Bar Card -->
+    <div class="bg-white rounded-xl shadow-lg border border-gray-100 mb-6 overflow-hidden">
+      <div class="p-6">
+        <div class="flex justify-between items-center mb-4">
+          <div class="flex items-center space-x-3">
+            <div class="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-600 rounded-full flex items-center justify-center">
+              <i class="fas fa-list-ol text-white text-sm"></i>
+            </div>
+            <div>
+              <span class="text-gray-700 font-semibold text-lg">Question {{ current_index|add:1 }} of {{ total_questions }}</span>
+              <p class="text-gray-500 text-sm">Track your progress through the quiz</p>
+            </div>
+          </div>
+          <div class="bg-gradient-to-r from-blue-500 to-indigo-600 text-white px-4 py-2 rounded-full font-bold shadow-md">
+            {{ current_index|add:1 }}/{{ total_questions }}
+          </div>
+        </div>
+        
+        <div class="relative">
+          <div class="w-full bg-gray-200 rounded-full h-3 shadow-inner">
+            <div class="bg-gradient-to-r from-blue-500 via-indigo-600 to-purple-600 h-3 rounded-full shadow-lg transition-all duration-500 ease-out relative overflow-hidden" 
+                 style="width: {% widthratio current_index|add:1 total_questions 100 %}%;">
+              <div class="absolute inset-0 bg-gradient-to-r from-white/20 to-transparent"></div>
+            </div>
+          </div>
+          <div class="text-right mt-2">
+            <span class="text-sm font-medium text-gray-600">{% widthratio current_index|add:1 total_questions 100 %}% Complete</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Question Card -->
+    <form method="POST">
+      {% csrf_token %}
+      <div class="bg-white rounded-2xl shadow-xl border border-gray-100 mb-6 overflow-hidden">
+        <div class="p-8">
+          <!-- Question Header -->
+          <div class="mb-8">
+            <div class="flex items-start space-x-4">
+              <div class="w-12 h-12 bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full flex items-center justify-center flex-shrink-0 shadow-lg">
+                <i class="fas fa-question text-white text-lg"></i>
+              </div>
+              <div class="flex-1">
+                <h4 class="text-2xl font-bold text-gray-800 leading-relaxed">{{ question.text }}</h4>
+                <p class="text-gray-500 mt-2">Choose the best answer from the options below</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Answer Options -->
+          <div class="space-y-4">
+            <div class="custom-radio-wrapper">
+              <input class="custom-radio-input" type="radio" name="answer" id="optionA" value="A" required
+                     {% if selected_answer == "A" %}checked{% endif %}>
+              <label class="custom-radio-label" for="optionA">
+                <div class="option-indicator">
+                  <span class="option-letter">A</span>
+                </div>
+                <div class="option-content">
+                  <span class="option-text">{{ question.option_a }}</span>
+                </div>
+                <div class="radio-checkmark">
+                  <i class="fas fa-check"></i>
+                </div>
+              </label>
+            </div>
+
+            <div class="custom-radio-wrapper">
+              <input class="custom-radio-input" type="radio" name="answer" id="optionB" value="B"
+                     {% if selected_answer == "B" %}checked{% endif %}>
+              <label class="custom-radio-label" for="optionB">
+                <div class="option-indicator">
+                  <span class="option-letter">B</span>
+                </div>
+                <div class="option-content">
+                  <span class="option-text">{{ question.option_b }}</span>
+                </div>
+                <div class="radio-checkmark">
+                  <i class="fas fa-check"></i>
+                </div>
+              </label>
+            </div>
+
+            <div class="custom-radio-wrapper">
+              <input class="custom-radio-input" type="radio" name="answer" id="optionC" value="C"
+                     {% if selected_answer == "C" %}checked{% endif %}>
+              <label class="custom-radio-label" for="optionC">
+                <div class="option-indicator">
+                  <span class="option-letter">C</span>
+                </div>
+                <div class="option-content">
+                  <span class="option-text">{{ question.option_c }}</span>
+                </div>
+                <div class="radio-checkmark">
+                  <i class="fas fa-check"></i>
+                </div>
+              </label>
+            </div>
+
+            <div class="custom-radio-wrapper">
+              <input class="custom-radio-input" type="radio" name="answer" id="optionD" value="D"
+                     {% if selected_answer == "D" %}checked{% endif %}>
+              <label class="custom-radio-label" for="optionD">
+                <div class="option-indicator">
+                  <span class="option-letter">D</span>
+                </div>
+                <div class="option-content">
+                  <span class="option-text">{{ question.option_d }}</span>
+                </div>
+                <div class="radio-checkmark">
+                  <i class="fas fa-check"></i>
+                </div>
+              </label>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Buttons -->
+      <div class="bg-white rounded-xl shadow-lg border border-gray-100 p-6">
+        <div class="flex justify-between items-center">
+          {% if current_index > 0 %}
+            <button type="submit" name="action" value="prev" 
+                    class="inline-flex items-center px-6 py-3 bg-gray-100 hover:bg-gray-200 
+                           text-gray-700 font-semibold rounded-xl shadow-md hover:shadow-lg 
+                           transition-all duration-200 transform hover:-translate-y-0.5 
+                           focus:ring-4 focus:ring-gray-200 focus:outline-none active:scale-95">
+              <i class="fas fa-chevron-left mr-2"></i>
+              <span>Previous</span>
+            </button>
+          {% else %}
+            <div></div>
+          {% endif %}
+
+          {% if current_index < total_questions|add:-1 %}
+            <button type="submit" name="action" value="next" 
+                    class="inline-flex items-center px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 
+                           hover:from-blue-700 hover:to-indigo-700 text-white font-semibold rounded-xl 
+                           shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 
+                           focus:ring-4 focus:ring-blue-200 focus:outline-none active:scale-95">
+              <span>Next</span>
+              <i class="fas fa-chevron-right ml-2"></i>
+            </button>
+          {% else %}
+            <button type="submit" name="action" value="submit" 
+                    class="inline-flex items-center px-8 py-3 bg-gradient-to-r from-green-600 to-emerald-600 
+                           hover:from-green-700 hover:to-emerald-700 text-white font-bold rounded-xl 
+                           shadow-lg hover:shadow-xl transition-all duration-200 transform hover:-translate-y-0.5 
+                           focus:ring-4 focus:ring-green-200 focus:outline-none active:scale-95 relative overflow-hidden">
+              <div class="absolute inset-0 bg-gradient-to-r from-emerald-600 to-green-600 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+              <span class="relative flex items-center">
+                <i class="fas fa-check-circle mr-2"></i>
+                Submit Quiz
+              </span>
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    </form>
+
+    <!-- Decorative Elements -->
+    <div class="absolute top-10 left-10 w-32 h-32 bg-blue-200 rounded-full opacity-20 animate-pulse"></div>
+    <div class="absolute bottom-10 right-10 w-40 h-40 bg-purple-200 rounded-full opacity-20 animate-pulse delay-1000"></div>
+  </div>
+</div>
+
+<!-- Custom CSS for Radio Buttons and Animations -->
+<style>
+  .custom-radio-wrapper {
+    position: relative;
+  }
+
+  .custom-radio-input {
+    position: absolute;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  .custom-radio-label {
+    display: flex;
+    align-items: center;
+    padding: 1.5rem;
+    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+    border: 2px solid #e2e8f0;
+    border-radius: 1rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .custom-radio-label:hover {
+    background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+    border-color: #3b82f6;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 25px rgba(59, 130, 246, 0.15);
+  }
+
+  .custom-radio-input:checked + .custom-radio-label {
+    background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%);
+    border-color: #3b82f6;
+    box-shadow: 0 8px 25px rgba(59, 130, 246, 0.2);
+  }
+
+  .option-indicator {
+    width: 3rem;
+    height: 3rem;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #6b7280 0%, #4b5563 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 1rem;
+    flex-shrink: 0;
+    transition: all 0.3s ease;
+  }
+
+  .custom-radio-input:checked + .custom-radio-label .option-indicator {
+    background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+    transform: scale(1.1);
+  }
+
+  .option-letter {
+    color: white;
+    font-weight: bold;
+    font-size: 1.1rem;
+  }
+
+  .option-content {
+    flex-grow: 1;
+  }
+
+  .option-text {
+    font-size: 1.1rem;
+    color: #374151;
+    font-weight: 500;
+    line-height: 1.6;
+  }
+
+  .custom-radio-input:checked + .custom-radio-label .option-text {
+    color: #1e40af;
+    font-weight: 600;
+  }
+
+  .radio-checkmark {
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    background: #e5e7eb;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transform: scale(0);
+    transition: all 0.3s ease;
+    margin-left: 1rem;
+  }
+
+  .custom-radio-input:checked + .custom-radio-label .radio-checkmark {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .radio-checkmark i {
+    color: white;
+    font-size: 0.8rem;
+  }
+
+  /* Hover animations */
+  .custom-radio-label:hover .option-indicator {
+    transform: scale(1.05);
+  }
+
+  .custom-radio-label:hover .radio-checkmark {
+    opacity: 0.5;
+    transform: scale(0.9);
+  }
+
+  /* Mobile responsiveness */
+  @media (max-width: 640px) {
+    .custom-radio-label {
+      padding: 1rem;
+    }
+    
+    .option-indicator {
+      width: 2.5rem;
+      height: 2.5rem;
+    }
+    
+    .option-text {
+      font-size: 1rem;
+    }
+    
+    .radio-checkmark {
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+  }
+
+  /* Loading animations */
+  @keyframes pulse-slow {
+    0%, 100% { opacity: 0.2; }
+    50% { opacity: 0.4; }
+  }
+
+  .animate-pulse {
+    animation: pulse-slow 3s ease-in-out infinite;
+  }
+
+  /* Button hover effects */
+  button:hover {
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+  }
+</style>
+{% endblock %}
